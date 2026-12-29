@@ -11,7 +11,8 @@ a:hover, button:hover { color: var(--blue); }
 h1, h2 { font-size: inherit; font-weight: 600; line-height: 1.4; text-wrap: balance; }
 h1 { font-size: 22px; letter-spacing: -.01em; }
 h2 { margin: 48px 0 10px; }
-.date { margin: 4px 0 32px; color: var(--soft); }
+.under { margin-top: 4px; }
+.date, p + .date { margin: 4px 0 32px; color: var(--soft); }
 p + p { margin-top: 1em; }
 pre { margin: 20px 0; padding: 14px 16px; overflow-x: auto; background: #f7f5f2; font: 13px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; word-spacing: 0; tab-size: 2; }
 p code { font: 13px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: 0; word-spacing: 0; }
@@ -40,7 +41,8 @@ p + ul { margin-top: 1em; }
 .play figcaption { text-align: center; }
 
 .posts { list-style: none; }
-.posts li { display: flex; justify-content: space-between; gap: 24px; }
+.posts li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 24px; }
+.posts p { width: 100%; color: var(--soft); }
 .posts a { font-weight: 500; }
 .posts span { color: var(--soft); white-space: nowrap; }
 .list h1 { margin-bottom: 20px; font-size: inherit; }
