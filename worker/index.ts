@@ -31,7 +31,7 @@ Disallow: /assets/
 Sitemap: https://milovate.com/sitemap.txt
 `;
 
-const SITEMAP = ['/', '/blog/', '/blog/homepage-picture/']
+const SITEMAP = ['/', '/blog/', '/blog/pre-spice-mass/']
   .map((path) => `https://milovate.com${path}`)
   .join('\n');
 
@@ -41,6 +41,8 @@ export default {
     if (request.method !== 'GET' && request.method !== 'HEAD') {
       return withHeaders(new Response('Method Not Allowed', { status: 405, headers: { Allow: 'GET, HEAD' } }));
     }
+    // The post's first address.
+    if (/^\/blog\/homepage-picture(\/|$)/.test(url.pathname)) return withHeaders(new Response(null, { status: 301, headers: { Location: '/blog/pre-spice-mass/' } }));
     if (url.pathname === '/robots.txt') return withHeaders(text(ROBOTS));
     if (url.pathname === '/sitemap.txt') return withHeaders(text(SITEMAP));
 

@@ -2,7 +2,7 @@
 
 The code behind the picture on [milovate.com](https://milovate.com): pebbles that breathe, lean towards your cursor and melt into each other.
 
-[How it works, with one to play with](https://milovate.com/blog/homepage-picture/)
+[How it works, with one to play with](https://milovate.com/blog/pre-spice-mass/)
 
 ## Run it
 
