@@ -1,6 +1,6 @@
 
 // Living pebbles: every bubble leans slowly towards the cursor, and bubbles on its path melt together, then separate.
-// The numbers in SET are the picked mix.
+// The numbers in MIX are the picked mix.
 // Credits: smin is the polynomial smooth minimum by Inigo Quilez (iquilezles.org/articles/smin);
 // hash is from "Hash without Sine" by Dave Hoskins, MIT (shadertoy.com/view/4djSRW).
 const CELL = 10, GX = 264, GY = 104, MX = 480, MY = 189, W = 2640, H = 1040, TAU = Math.PI * 2, TILE = 24, TX = Math.ceil(W / TILE), TY = Math.ceil(H / TILE), NEAR = 12, LINKS = 4, ROWS = 5 + LINKS * 2, FAST = 4 + LINKS * 2;
@@ -11,7 +11,7 @@ const FEEL = {
   width: 2000, sleep: 10, pace: .7, merged: 0, split: 0, hold: [5, 12], join: 2.6, string: 130, worm: 0
 };
 // the picked mix, 2026-12-28
-const SET = { squish: .15, puff: 0, lean: -34, twist: 0, ripple: 0, cleave: 0, melt: .45, path: 80, stay: 4.5, goo: 30, fill: 0, drip: 0, blend: 0, hover: 0, always: 0, reach: 320, speed: 35, bounce: 0, memory: 0, idle: .3, breath: .5 };
+const MIX = { squish: .15, puff: 0, lean: -34, twist: 0, ripple: 0, cleave: 0, melt: .45, path: 80, stay: 4.5, goo: 30, fill: 0, drip: 0, blend: 0, hover: 0, always: 0, reach: 320, speed: 35, bounce: 0, memory: 0, idle: .3, breath: .5 };
 
 // Changing pictures: a wave crosses the picture. Bubbles in it shrink away like droplets, or grow from nothing.
 const CHANGE = { seconds: 1.7, wave: .55, wait: .22, goo: .5 };
@@ -93,6 +93,7 @@ const ease = x => x * x * (3 - 2 * x), rnd = (a, b) => a + Math.random() * (b - 
 // idle: keep breathing while on screen. Otherwise it only moves when touched.
 // views: extra shader code by place ({ head, skin, paint, end }), so the blog post can show the layers underneath. The homepage passes none.
 export function pebbles(data, { idle = false, views = null } = {}) {
+  const SET = { ...MIX };                                                   // this picture's own numbers, see tune()
   const canvas = document.createElement('canvas'), gl = canvas.getContext('webgl2', { antialias: false, alpha: true });
   canvas.setAttribute('aria-hidden', 'true'); if (!gl) return null;
   const P = data.p.map(([x, y, ox, oy, area, reach, R, dir, axis, ax, ay, w, h], i) => {
@@ -246,6 +247,8 @@ float finger(vec2 p){ vec2 v = uFrom.zw - uFrom.xy; vec2 d = p - uFrom.xy - v * 
     const seen = new IntersectionObserver(([e]) => { visible = e.isIntersecting; kick(); }); seen.observe(canvas); watching = [size, seen];
   });
   return { canvas, ready,
+    // change some numbers while it runs; the others go back to MIX
+    tune: mix => { Object.assign(SET, MIX, mix); busy = t; kick(); },
     look: n => { view = n; if (loaded) draw(); },
     // gives the graphics memory back
     close: () => { closed = true; for (const w of watching) w.disconnect(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },

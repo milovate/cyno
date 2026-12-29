@@ -37,11 +37,7 @@ p + ul { margin-top: 1em; }
 .points + p { margin-top: 1em; }
 .points strong { font-weight: 600; }
 
-.play canvas { aspect-ratio: 820 / 330; touch-action: pan-y pinch-zoom; }
-.knobs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 32px; max-width: 620px; margin: 8px auto 0; }
-.knobs label { display: flex; gap: 14px; align-items: center; color: var(--soft); font-size: 13px; white-space: nowrap; }
-.knobs input { flex: 1; min-width: 0; height: 32px; accent-color: var(--ink); }
-.play button { display: block; margin: 8px auto 0; padding: 6px 0; border: 0; background: none; color: var(--ink); font: inherit; font-size: 13px; text-decoration: underline; text-underline-offset: .3em; cursor: pointer; }
+.play figcaption { text-align: center; }
 
 .posts { list-style: none; }
 .posts li { display: flex; justify-content: space-between; gap: 24px; }
@@ -52,7 +48,6 @@ p + ul { margin-top: 1em; }
   main { grid-template-columns: 24px 0 minmax(0, 1fr) 0 24px; }
   .top { margin-bottom: 44px; }
   .live { margin: 0 -24px; }
-  .views button, .play button { padding: 12px 0; }
-  .knobs { grid-template-columns: 1fr; }
+  .views button { padding: 12px 0; }
   pre { padding: 12px; font-size: 12px; }
 }

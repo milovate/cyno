@@ -6,4 +6,6 @@ dist/
 __pycache__/
 .DS_Store
 art/out*/
+art/final/
+.venv/
 *.log

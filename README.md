@@ -2,7 +2,7 @@
 
 The code behind the picture on [milovate.com](https://milovate.com): pebbles that breathe, lean towards your cursor and melt into each other.
 
-[How it works, with a small version to play with](https://milovate.com/blog/homepage-picture/)
+[How it works, with one to play with](https://milovate.com/blog/homepage-picture/)
 
 ## Run it
 
@@ -20,9 +20,10 @@ Then open the address it prints. `npm run check` checks the types and `npm run b
 | `src/home/pebbles.js` | the moving picture: springs, the melt and the WebGL2 shader |
 | `src/home/main.ts` | the homepage: arrows, loading, zoom |
 | `src/home/pieces/` | the nine pictures |
-| `src/blog/tiny.ts` | the small version, about 140 lines and no images. Start here |
+| `src/blog/` | the post, and the buttons that change how the pebbles move |
 | `art/` | the Python scripts that draw the pictures |
 | `worker/` | the Cloudflare Worker that serves the site |
+| `skills/living-pebbles/SKILL.md` | a skill file: give it to a coding agent to make a new picture, or follow it yourself |
 
 ## Draw the pictures
 

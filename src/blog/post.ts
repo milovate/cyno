@@ -1,11 +1,13 @@
 // The live figures in "How the homepage picture works".
 import { pebbles } from '../home/pebbles.js';
-import { tiny } from './tiny';
 import shape from '../home/pieces/blow.json';
 import sdf from '../home/pieces/blow-sdf.webp?url';
 import col from '../home/pieces/blow-col.webp?url';
 import top from '../home/pieces/blow-top.webp?url';
 import wormtex from '../home/pieces/blow-worm.webp?url';
+import mouseSdf from '../home/pieces/mouse-sdf.webp?url';
+import mouseCol from '../home/pieces/mouse-col.webp?url';
+import mouseTop from '../home/pieces/mouse-top.webp?url';
 
 // Extra lines for the homepage's shader: each view paints one of its hidden layers.
 const views = {
@@ -80,17 +82,65 @@ function melting() {
   draw();
 }
 
-// The small version to play with.
+// The same picture code with other numbers. Each name is a button in the post.
+const MIXES: Record<string, Record<string, number>> = {
+  homepage: {},
+  push: { lean: 120, reach: 420, melt: 0 },
+  magnet: { lean: -130, reach: 520, melt: 0 },
+  honey: { melt: 1, goo: 70, path: 150, stay: 14 },
+  jelly: { lean: 50, bounce: .93, squish: .2, reach: 380, speed: 60, melt: 0 },
+};
+
 function playground() {
   const box = document.querySelector<HTMLElement>('.play')!;
-  const inputs = [...box.querySelectorAll<HTMLInputElement>('input')];
-  const set = { count: 0, melt: 0, pull: 0, lines: 0 };
-  const read = () => { for (const input of inputs) set[input.name as keyof typeof set] = Number(input.value); };
-  read();
-  const live = tiny(box.querySelector('canvas')!, set);
-  if (!live) { box.hidden = true; return; }
-  box.addEventListener('input', () => { read(); live.wake(); });
-  box.querySelector('button')!.addEventListener('click', live.shuffle);
+  const frame = box.querySelector<HTMLElement>('.live')!;
+  const buttons = box.querySelector<HTMLElement>('.views')!;
+  const notes = box.querySelectorAll<HTMLElement>('[data-note]');
+  const near = new IntersectionObserver(([entry]) => {
+    if (!entry.isIntersecting) return;
+    near.disconnect();
+    start().catch((error) => console.warn('blog: the playground stays still', error));
+  }, { rootMargin: '600px' });
+  near.observe(box);
+
+  async function start() {
+    const shape = (await import('../home/pieces/mouse.json')).default;
+    const live = pebbles({ ...shape, sdf: mouseSdf, col: mouseCol, top: mouseTop }, { idle: true });
+    if (!live) return;
+    await live.ready;
+    const { canvas } = live;
+    frame.replaceChildren(canvas);
+    buttons.hidden = false;
+
+    // After a choice, a made-up cursor crosses the picture once to show it. The real one takes over at any time.
+    let turn = 0;
+    const show = () => {
+      const mine = ++turn, begin = performance.now();
+      const point = (type: string, x: number, y: number) => {
+        const r = canvas.getBoundingClientRect();
+        canvas.dispatchEvent(new PointerEvent(type, { clientX: r.left + x * r.width, clientY: r.top + y * r.height, pointerType: 'mouse' }));
+      };
+      const move = (now: number) => {
+        if (mine !== turn) return;
+        const f = Math.min(1, (now - begin) / 2600);
+        point('pointermove', .3 + .42 * f, .46 + .2 * Math.sin(f * 9));
+        if (f < 1) requestAnimationFrame(move); else point('pointerleave', 0, 0);
+      };
+      requestAnimationFrame(move);
+    };
+    for (const type of ['pointermove', 'pointerdown']) canvas.addEventListener(type, (event) => { if (event.isTrusted) turn++; });
+    canvas.addEventListener('webglcontextlost', () => { buttons.hidden = true; });
+
+    buttons.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      if (!button) return;
+      const name = button.dataset.mix!;
+      for (const other of buttons.children) other.setAttribute('aria-pressed', String(other === button));
+      for (const note of notes) note.hidden = note.dataset.note !== name;
+      live.tune(MIXES[name]);
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) show();
+    });
+  }
 }
 
 melting();

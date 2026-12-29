@@ -104,17 +104,24 @@ float halfWidth = shade * 2.1;</code></pre>
       </ul>
       <p>One of the nine pictures, the sandworm, is only a still image. The other eight all work this way.</p>
 
-      <h2>Play with a small one</h2>
-      <p>This is the same idea in about 140 lines. It loads no images: the pebbles are worked out live from random points. Move over it, change the numbers, or make a new one.</p>
+      <h2>Play with it</h2>
+      <p>The movement is only a few numbers. Pick a set and move over the picture.</p>
       <figure class="play">
-        <canvas width="820" height="330" role="img" aria-label="A small pebble picture that follows your cursor"></canvas>
-        <div class="knobs">
-          <label>Pebbles <input type="range" name="count" min="5" max="60" value="48" /></label>
-          <label>Melt <input type="range" name="melt" min="0" max="1" step="0.01" value="0.6" /></label>
-          <label>Pull <input type="range" name="pull" min="-1" max="1" step="0.01" value="0.7" /></label>
-          <label>Lines <input type="range" name="lines" min="0" max="1.6" step="0.01" value="1" /></label>
+        <div class="live"><img src="/src/home/pieces/mouse-still.webp" width="1320" height="520" alt="A desert mouse engraving on a crescent of coloured pebbles" loading="lazy" /></div>
+        <div class="views" role="group" aria-label="How the pebbles move" hidden>
+          <button type="button" data-mix="homepage" aria-pressed="true">Homepage</button>
+          <button type="button" data-mix="push" aria-pressed="false">Push away</button>
+          <button type="button" data-mix="magnet" aria-pressed="false">Magnet</button>
+          <button type="button" data-mix="honey" aria-pressed="false">Honey</button>
+          <button type="button" data-mix="jelly" aria-pressed="false">Jelly</button>
         </div>
-        <button type="button">New picture</button>
+        <figcaption aria-live="polite">
+          <span data-note="homepage">The calm set, used on the homepage.</span>
+          <span data-note="push" hidden>The lean is turned round, so the pebbles make room for you.</span>
+          <span data-note="magnet" hidden>The same lean as the homepage, about four times as strong.</span>
+          <span data-note="honey" hidden>Melting reaches further and takes much longer to fade.</span>
+          <span data-note="jelly" hidden>The springs lose their damping, so everything wobbles.</span>
+        </figcaption>
       </figure>
 
       <h2>Tools used</h2>
