@@ -1,0 +1,95 @@
+/* One quiet screen: small text in the corners, one living picture in the middle. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --ink: #211f1d; --soft: #6b6763; --blue: #1433a6; --edge: 28px; }
+html { scroll-behavior: smooth; }
+body { background: #fff; color: var(--ink); font: 440 15px/1.5 Inter, system-ui, sans-serif; font-variation-settings: "opsz" 32; letter-spacing: .0085em; word-spacing: -.04em; overflow-x: hidden; }
+ul { list-style: none; }
+a { color: inherit; text-decoration: none; }
+a:hover, button:hover { color: var(--blue); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+h1, h2 { font-size: inherit; font-weight: 600; line-height: inherit; }
+p { color: var(--soft); }
+p a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+
+.first { position: relative; height: 100vh; height: 100dvh; min-height: 560px; }
+header { position: absolute; left: var(--edge); top: 24px; width: 270px; z-index: 1; }
+
+/* the block tabs: names show on hover */
+nav { position: absolute; right: var(--edge); top: 28px; z-index: 1; }
+nav ul { display: flex; }
+nav a { display: block; padding: 4px; margin: -4px 0; }
+nav li:last-child a { margin-right: -4px; }
+nav svg { display: block; width: 18px; height: 18px; }
+nav b { position: absolute; right: 0; top: 26px; font-weight: inherit; white-space: nowrap; opacity: 0; transition: opacity .2s; pointer-events: none; }
+nav a:is(:hover, :focus-visible) b { opacity: 1; }
+
+/* the pictures lie on top of each other; the bubbles themselves make the change */
+.stage { position: absolute; left: 50%; top: 52%; width: min(80vw, 165vh); aspect-ratio: 2640 / 1040; transform: translate(-50%, -50%); }
+.picture { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .7s; }
+.picture.on { opacity: 1; pointer-events: auto; }
+.picture.moves { opacity: 1; transition: none; }
+.picture :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
+
+/* touch screens: a tap opens the picture larger, and a finger moves it around */
+.view { position: absolute; inset: 0; }
+.stage.pinched .picture :is(img, canvas), .near .picture :is(img, canvas) { touch-action: manipulation; }
+.stage.near { transform: none; z-index: 2; }
+.near .view { position: fixed; display: grid; align-items: safe center; overflow: auto; overscroll-behavior: contain; background: #fff; scrollbar-width: none; }
+.near .picture { inset: auto; width: 100vw; aspect-ratio: 2640 / 1040; visibility: hidden; }
+.near .picture.on { position: relative; width: min(250vw, 1400px); visibility: visible; }
+html:has(.near) { overflow: hidden; }
+.shut { position: fixed; top: max(8px, env(safe-area-inset-top)); right: 8px; z-index: 3; width: 44px; height: 44px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 24px; line-height: 1; }
+.shut[hidden] { display: none; }
+
+.links { position: absolute; left: var(--edge); bottom: 14px; display: flex; margin-left: -10px; color: var(--soft); }
+.links a { padding: 10px; }
+.links svg { display: block; width: 18px; height: 18px; }
+.links .wide { width: 24px; }
+/* each logo in its own colours on hover; email keeps the site's blue */
+.links a:is([href*="x.com"], [href*="medium.com"]):is(:hover, :focus-visible) { color: #000; }
+.links a[href*="github.com"]:is(:hover, :focus-visible) { color: #181717; }
+.links a[href*="linkedin.com"]:is(:hover, :focus-visible) { color: #0a66c2; }
+.links a[href*="letterboxd.com"]:is(:hover, :focus-visible) path { color: #ff8000; }
+.links a[href*="letterboxd.com"]:is(:hover, :focus-visible) path:nth-child(2) { color: #00e054; }
+.links a[href*="letterboxd.com"]:is(:hover, :focus-visible) path:nth-child(3) { color: #40bcf4; }
+.change { position: absolute; right: calc(var(--edge) - 9px); bottom: 19px; display: flex; align-items: center; color: var(--soft); }
+/* the picture's name is only read out by screen readers */
+.change span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.change button { width: 32px; height: 32px; border: 0; background: none; color: var(--ink); font: inherit; font-size: 16px; line-height: 1; cursor: pointer; }
+.change button:hover { color: var(--blue); }
+
+/* below the first screen: a short note on the left, one quiet list on the right, the mouse as a signature */
+.more { display: grid; grid-template-columns: 270px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 32px 130px; padding: 56px var(--edge) 88px; }
+.more p { text-wrap: pretty; }
+.more a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em; }
+.me p + p { margin-top: .8em; }
+.list { display: grid; gap: 44px; grid-column: 2; grid-row: 1 / 3; }
+.list h2 { margin-bottom: 10px; }
+.list li { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr) 72px; gap: 0 24px; padding: 7px 0; }
+.list li > a { justify-self: start; font-weight: 500; }
+.list span { color: var(--soft); text-align: right; font-variant-numeric: tabular-nums; }
+.sign { display: block; width: 96px; height: auto; }
+@media (max-width: 1100px) {
+  .more { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 44px; }
+  .me { max-width: 480px; }
+  .list { grid-column: auto; grid-row: auto; }
+}
+
+@media (max-width: 700px) {
+  :root { --edge: 24px; }
+  .first { height: auto; min-height: 0; padding: 24px var(--edge) 0; }
+  header, nav, .stage, .links, .change { position: relative; inset: auto; width: auto; transform: none; }
+  nav { margin-top: 20px; }
+  nav ul { display: grid; grid-template-columns: 1fr 1fr; }
+  nav a, nav li:last-child a { display: flex; gap: 10px; align-items: center; margin: 0; padding: 7px 0; }
+  nav svg { width: 14px; height: 14px; }
+  nav b { position: static; opacity: 1; }
+  .stage { margin: 36px calc(-1 * var(--edge)) 12px; }
+  .change { justify-content: flex-end; margin-right: -9px; }
+  .change button { width: 44px; height: 44px; }
+  .links { margin: 0 0 0 -13px; }
+  .links a { padding: 13px; }
+  .list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .list p { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }

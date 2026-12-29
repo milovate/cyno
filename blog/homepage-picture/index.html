@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="description" content="Distance fields, springs and one shader: how the pebbles on milovate.com move and melt." />
+    <title>How the homepage picture works</title>
+    <link rel="canonical" href="https://milovate.com/blog/homepage-picture/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="Milind Choudhary" />
+    <meta property="og:title" content="How the homepage picture works" />
+    <meta property="og:description" content="Distance fields, springs and one shader: how the pebbles on milovate.com move and melt." />
+    <meta property="og:url" content="https://milovate.com/blog/homepage-picture/" />
+    <meta name="twitter:card" content="summary" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400..600&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/src/blog/styles.css" />
+  </head>
+  <body>
+    <main>
+      <nav class="top"><a href="/">Milind Choudhary</a><a href="/blog/">Blog</a></nav>
+      <h1>How the homepage picture works</h1>
+      <p class="date">29 December 2026</p>
+
+      <p>The picture on <a href="/">my homepage</a> looks like a print, but its pebbles breathe, lean towards your cursor and melt into each other. It is not a video. Your graphics card draws it again for every frame, using plain WebGL2 and about 250 lines of JavaScript.</p>
+      <p>Here is the same picture, opened on one of its hidden layers: the squares it is split into. Use the buttons to see the finished picture and the other layers, and move over it.</p>
+
+      <figure>
+        <div class="live"><img src="/src/home/pieces/blow-still.webp" width="1320" height="520" alt="A vulture engraving on a floating mass of striped, coloured pebbles" /></div>
+        <div class="views" role="group" aria-label="Layer to show" hidden>
+          <button type="button" data-view="0" aria-pressed="false">Finished</button>
+          <button type="button" data-view="1" aria-pressed="false">Flat colour</button>
+          <button type="button" data-view="2" aria-pressed="false">Distance</button>
+          <button type="button" data-view="3" aria-pressed="true">Squares</button>
+          <button type="button" data-view="4" aria-pressed="false">Melt</button>
+        </div>
+      </figure>
+
+      <h2>1. Draw the pebbles</h2>
+      <p>A Python script makes the picture once, on my computer. It starts with a rough outline and drops random points inside it, each with its own size. Every pixel then joins its nearest point, and bigger points reach further. That splits the outline into cells.</p>
+      <p>Before measuring, the script bends the space with smooth noise, so the cells come out curved and stretched. Then it blurs each cell and keeps the part above a threshold. The corners become round, and thin gaps open between neighbours.</p>
+      <figure>
+        <div class="three"><img src="/src/blog/step-points.webp" width="480" height="440" alt="An outline with points of different sizes inside" /><img src="/src/blog/step-cells.webp" width="480" height="440" alt="The outline split into curved cells" /><img src="/src/blog/step-pebbles.webp" width="480" height="440" alt="The cells as rounded, coloured pebbles with gaps between them" /></div>
+        <figcaption>Points, cells, pebbles. A small example made the same way.</figcaption>
+      </figure>
+      <p>The bird, the red branch, the striped worm and the thin level line lie on top of the pebbles. They never move.</p>
+
+      <h2>2. Store distance, not outlines</h2>
+      <p>This picture has 172 pebbles. If each one were a cut-out image, it could move, but two could never flow together. So each pebble is saved as a <em>distance field</em>: a small image where every pixel says how far it is from the pebble’s edge. Inside is negative, outside is positive, and the edge is zero.</p>
+      <figure>
+        <div class="two"><img src="/src/blog/atlas-distance.webp" width="1000" height="560" alt="Pebbles packed in rows as soft grey shapes" loading="lazy" /><img src="/src/blog/atlas-colour.webp" width="1000" height="560" alt="The same pebbles in flat colour" loading="lazy" /></div>
+        <figcaption>Part of the two sheets the page loads: distance on the left, colour on the right.</figcaption>
+      </figure>
+      <p>An image channel has only 256 levels, and most of the detail is needed near the edge. So the distance is stored on a curve that gives the edge finer steps. The shader turns it back into a real distance:</p>
+      <pre tabindex="0"><code>float x = texture(uSdf, uv).r * 2. - 1.;
+float d = 90. * (.15 * x + .85 * x * x * x);</code></pre>
+      <p>A small JSON file holds the rest: where each pebble sits, how big it is, which way its light falls and where it is on the sheet.</p>
+
+      <h2>3. Move them with springs</h2>
+      <p>JavaScript handles the movement. Every pebble is tied to its home by a spring. The cursor doesn’t push it. It only moves the point the spring pulls towards, by at most 34 units on a canvas 2,640 units wide. The pull fades with distance.</p>
+      <pre tabindex="0"><code>const c = 2 * Math.sqrt(k);
+p.vx += ((targetX - p.x) * k - p.vx * c) * dt;
+p.x  += p.vx * dt;</code></pre>
+      <p>That value of <code>c</code> is called critical damping. The pebble gets there quickly and stops, with no wobble. Each pebble also has a slightly different <code>k</code>, so they don’t move like one block. A second set of springs squashes them a little. Slow sine waves make them grow and shrink, which is the breathing.</p>
+
+      <h2>4. Draw it all in one pass</h2>
+      <p>There is no mesh for the pebbles. One big triangle covers the canvas, and for each pixel the shader asks which pebble is closest. If that distance is below zero, the pixel is inside and gets the pebble’s colour.</p>
+      <p>Checking 172 pebbles for every pixel would be slow. So before each frame, JavaScript splits the picture into squares of 24 units and lists up to 12 nearby pebbles for each one. A pixel only checks the list for its own square. The <em>Squares</em> view shows this: darker orange means a longer list.</p>
+
+      <h2>5. Melt them together</h2>
+      <p>To join two shapes, you take the smaller of their two distances. That gives a sharp crease where they meet. A <em>smooth minimum</em> rounds off the crease instead, and <code>k</code> sets how far the rounding reaches:</p>
+      <pre tabindex="0"><code>float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.) / k;
+  return min(a, b) - h * h * k * .25;
+}</code></pre>
+      <p>When <code>k</code> is near zero, the pebbles are separate and press flat against each other. As it grows, a bridge forms between them.</p>
+      <figure class="melt">
+        <canvas width="800" height="280" role="img" aria-label="Two pebbles that join as the slider moves"></canvas>
+        <label>Apart <input type="range" min="0" max="100" value="45" aria-label="How melted the two pebbles are" /> Melted</label>
+      </figure>
+      <p>On the homepage, your cursor is the slider. A tiny texture, 264 by 104 pixels, remembers how melted each spot is. A quick sweep of the cursor adds to it, and it fades by itself. The pebbles separate again after about three seconds. Pick the <em>Melt</em> view and sweep across the picture to see it.</p>
+
+      <h2>6. Draw the engraved lines again</h2>
+      <p>If the shading lines were part of the pebble images, they would smear when two pebbles melt. So the pebble images hold only flat colour, dots and stripes. The shader draws those lines from scratch in every frame.</p>
+      <p>The slope of the distance field tells it which way the edge faces. The side away from the light is darker. Lines repeat every 4.2 units, and darker means thicker:</p>
+      <pre tabindex="0"><code>float f = mod(across + 5. * sin(along / 38.), 4.2);
+float halfWidth = shade * 2.1;</code></pre>
+      <p>The sine bends the lines a little, so they look cut by hand. Because the shade comes from the melted shape, the lines follow it. Move the slider above slowly to see them change.</p>
+
+      <h2>7. Change the picture</h2>
+      <p>The arrows send a wave across the canvas. As it passes, the old pebbles shrink to nothing and the new ones grow. This is easy with distances: to make a pebble smaller, you add to its distance. For a moment everything also melts slightly, so the shapes go like droplets.</p>
+
+      <h2>8. Keep it light</h2>
+      <p>A homepage shouldn’t make your fan spin, so it does as little as it can:</p>
+      <ul class="points">
+        <li>A 150 KB still image shows first. The moving version replaces it when it is ready.</li>
+        <li>If nobody has touched it for 10 seconds, it drops to about 20 frames a second.</li>
+        <li>It stops completely when it is off the screen.</li>
+        <li>Only the current picture and its two neighbours stay loaded. The others give their graphics memory back.</li>
+        <li>If you have asked your device for less motion, it stays still until you touch it.</li>
+        <li>Without WebGL2, you see the still image.</li>
+      </ul>
+      <p>One of the nine pictures, the sandworm, is only a still image. The other eight all work this way.</p>
+
+      <h2>Play with a small one</h2>
+      <p>This is the same idea in about 140 lines. It loads no images: the pebbles are worked out live from random points. Move over it, change the numbers, or make a new one.</p>
+      <figure class="play">
+        <canvas width="820" height="330" role="img" aria-label="A small pebble picture that follows your cursor"></canvas>
+        <div class="knobs">
+          <label>Pebbles <input type="range" name="count" min="5" max="60" value="48" /></label>
+          <label>Melt <input type="range" name="melt" min="0" max="1" step="0.01" value="0.6" /></label>
+          <label>Pull <input type="range" name="pull" min="-1" max="1" step="0.01" value="0.7" /></label>
+          <label>Lines <input type="range" name="lines" min="0" max="1.6" step="0.01" value="1" /></label>
+        </div>
+        <button type="button">New picture</button>
+      </figure>
+
+      <h2>Tools used</h2>
+      <ul class="points">
+        <li><strong>Pictures:</strong> Python with NumPy, SciPy, Pillow and OpenCV</li>
+        <li><strong>Movement:</strong> JavaScript, WebGL2 and GLSL, with no graphics library</li>
+        <li><strong>Newer engravings:</strong> Meta’s Muse and Google’s Nano Banana Pro, run through <a href="https://gooey.ai">Gooey.AI</a></li>
+        <li><strong>Site:</strong> TypeScript, Vite and Cloudflare Workers</li>
+      </ul>
+      <p>All the code is on <a href="https://github.com/milovate/cyno">GitHub</a>, open source.</p>
+
+      <h2>Credits</h2>
+      <ul class="points">
+        <li>The look is inspired by <a href="https://www.instagram.com/p/DghmWX0EaAt/">khwampa</a> and <a href="https://www.ragnardigital.art/collection/onto-the-orange-and-wrapped-in-yellow-and-green">Ragnar</a>. Nothing of theirs is copied into it.</li>
+        <li>The scenes come from <em>Dune</em> by Frank Herbert.</li>
+        <li>The vulture is from Yarrell’s <a href="https://commons.wikimedia.org/wiki/File:Egyptian_Vulture_in_Yarrell's_British_Birds_1843.jpg">British Birds</a>, 1843. The <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Chaetopoda.jpg">worm in the water</a>, the <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Filicinae.jpg">fern</a> and the <a href="https://commons.wikimedia.org/wiki/File:Haeckel_Basimycetes.jpg">net-like fungus</a> are by Ernst Haeckel. All are in the public domain.</li>
+        <li>The smooth minimum is by <a href="https://iquilezles.org/articles/smin/">Inigo Quilez</a>, and the small noise function by <a href="https://www.shadertoy.com/view/4djSRW">Dave Hoskins</a>.</li>
+      </ul>
+    </main>
+    <script type="module" src="/src/blog/post.ts"></script>
+  </body>
+</html>
